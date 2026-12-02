@@ -25,24 +25,27 @@ const feedStateSchema = z.object({
 
 export type FeedState = z.infer<typeof feedStateSchema>;
 
+/** The values for a first visit (also used by the tests) */
+export function initialFeedState(): FeedState {
+  const stageId = defaultStageId(energyData, "dog");
+  return {
+    method: "factor",
+    species: "dog",
+    unit: "lb",
+    weightText: "",
+    lastConversion: null,
+    stageId,
+    choiceIndex: autoChoiceIndex(energyData, "dog", stageId),
+    kIndex: null,
+    densityText: "",
+    meals: 1,
+  };
+}
+
 const store = createSavedStore<FeedState>({
   key: "feed:v1",
   schema: feedStateSchema,
-  initial: () => {
-    const stageId = defaultStageId(energyData, "dog");
-    return {
-      method: "factor",
-      species: "dog",
-      unit: "lb",
-      weightText: "",
-      lastConversion: null,
-      stageId,
-      choiceIndex: autoChoiceIndex(energyData, "dog", stageId),
-      kIndex: null,
-      densityText: "",
-      meals: 1,
-    };
-  },
+  initial: initialFeedState,
   // If the data changed since the last visit (a stage was renamed), fall back safely
   repair: (s) => {
     if (findStage(energyData, s.species, s.stageId)) return s;

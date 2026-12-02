@@ -1,117 +1,36 @@
 "use client";
 
 /*
-  FEED MY PET: "How much should my pet eat?"
-  Step 1: daily calorie needs (method 1: activity factor, method 2: K value)
-  Step 2: daily food amount (grams, optional meals)
+  FEED MY PET — the VIEW (layout only).
+  Step 1: daily calorie needs · Step 2: daily food amount.
 
-  This file only connects the pieces:
-  words → src/content/en.json · numbers → src/data/energy.ts
-  math → src/lib/calc · look → src/components/ui + src/styles/tokens.css
+  Everything shown comes ready-made from the model (feed-model.ts).
+  Words → src/content/en.json · look → src/components/ui + src/styles/tokens.css
+  A redesign changes this file. It never imports the math, data or saved state directly.
 */
 import { AnimatePresence, motion } from "motion/react";
-import { useId, useState } from "react";
+import { useId } from "react";
 
-import { energyData } from "@/data/energy";
-import { calcEnergy, formulaFor } from "@/lib/calc/energy";
-import { calcFood } from "@/lib/calc/food";
-import { fmt, fmtFactor, fmtPair } from "@/lib/calc/numbers";
-import type { Method, Unit } from "@/lib/calc/types";
-import { convertWeight, type ConversionNote } from "@/lib/calc/weight";
-import { useFeedState } from "@/lib/state/feed-state";
-import { copy, fill } from "@/lib/copy";
-import type { Species } from "@/lib/data/energy-schema";
-import {
-  autoChoiceIndex,
-  choicesFor,
-  defaultStageId,
-  findStage,
-  usableStages,
-} from "@/lib/data/energy-select";
+import { copy } from "@/lib/copy";
+import { useFeedModel, type MealsValue, type Method, type Species, type Unit } from "./feed-model";
 
 import { Chips } from "@/components/ui/chips";
 import { Field, FieldLabel, Message } from "@/components/ui/field";
 import { MathDetails } from "@/components/ui/math-details";
 import { NumberField } from "@/components/ui/number-field";
-import { OptionGroup, type OptionItem } from "@/components/ui/option-group";
+import { OptionGroup } from "@/components/ui/option-group";
 import { BigNumber, ResultPanel } from "@/components/ui/result-panel";
 import { RichText } from "@/components/ui/rich-text";
 import { Segmented } from "@/components/ui/segmented";
 import { StepCard } from "@/components/ui/step-card";
 
-type Meals = 1 | 2 | 3;
 const t = copy.feed;
-const data = energyData;
 
 export function FeedScreen() {
-  // ---------- What the user picked and typed (shared by all screens, saved on the device) ----------
-  const { state, update } = useFeedState();
+  const { model: m, actions: a } = useFeedModel();
   // Unique ids: Next.js can keep a hidden copy of this screen alive, and ids must never repeat
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
-  const { method, species, unit, weightText, lastConversion, stageId, choiceIndex, kIndex, densityText, meals } = state;
-  // The "22 lb ÷ 2.2 = 10 kg" note only shows right after a switch
-  const [conversionNote, setConversionNote] = useState<ConversionNote | null>(null);
-
-  // ---------- What follows from it ----------
-  const stage = findStage(data, species, stageId);
-  const choices = choicesFor(data, species, stage);
-  const choice = choiceIndex === null ? null : (choices[choiceIndex] ?? null);
-  const kChoices = data.kMethod[species];
-  const kChoice = kIndex === null ? null : (kChoices[kIndex] ?? null);
-  const isK = method === "k";
-  const picked = isK ? kChoice : choice;
-  const ideal = !isK && !!choice?.idealWeight;
-
-  const energy = calcEnergy({ data, species, method, unit, weightText, lastConversion, choice, kChoice });
-  const food = calcFood({ kcal: energy.kcal, range: energy.range, densityText, meals });
-  const formula = formulaFor(data, species, method, kChoice);
-
-  // ---------- Actions ----------
-  function changeSpecies(next: Species) {
-    const nextStage = defaultStageId(data, next);
-    update({ species: next, stageId: nextStage, choiceIndex: autoChoiceIndex(data, next, nextStage), kIndex: null });
-  }
-  function changeMethod(next: Method) {
-    update({ method: next, kIndex: null });
-  }
-  function changeStage(next: string) {
-    update({ stageId: next, choiceIndex: autoChoiceIndex(data, species, next) });
-  }
-  function changeUnit(next: Unit) {
-    const r = convertWeight({ text: weightText, from: unit, to: next, lbPerKg: data.settings.lbPerKg, last: lastConversion });
-    update({ weightText: r.text, lastConversion: r.last, unit: next });
-    setConversionNote(r.note);
-  }
-  function typeWeight(next: string) {
-    update({ weightText: next, lastConversion: null }); // typing a new weight forgets the last switch
-    setConversionNote(null);
-  }
-
-  // ---------- Options for question 2 ----------
-  const optionItems: OptionItem[] = isK
-    ? kChoices.map((c, i) => ({ value: String(i), label: c.label, hint: c.hint, badge: `K ${c.k}` }))
-    : choices.map((c, i) => ({
-        value: String(i), label: c.label, hint: c.hint, badge: `× ${fmtFactor(c.factor)}`, heading: c.heading,
-      }));
-  const question = isK ? undefined : stage?.question;
-
-  // ---------- Result texts ----------
-  const kcalReady = energy.kcal !== null;
-  const step1Empty =
-    energy.weightStatus === "ok" ? t.step1.emptyChoice : picked ? t.step1.emptyWeight : t.step1.emptyBoth;
-  const resultParts = [species === "dog" ? t.step1.dogName : t.step1.catName];
-  if (isK && kChoice) resultParts.push(t.step1.kValueLabel, kChoice.label);
-  if (!isK && stage && choice) {
-    resultParts.push(stage.label);
-    if (choice.label !== stage.label) resultParts.push(choice.label);
-  }
-  if (energy.weightLabel) resultParts.push(`${energy.weightLabel}${ideal ? ` ${t.step1.idealSuffix}` : ""}`);
-
-  const foodReady = food.grams !== null;
-  const step2Empty = !kcalReady
-    ? food.density !== null ? t.step2.emptyStep1Only : t.step2.emptyStep1
-    : t.step2.emptyEnergy;
 
   return (
     <>
@@ -121,22 +40,22 @@ export function FeedScreen() {
           <FieldLabel id={id("method-label")}>{t.step1.method}</FieldLabel>
           <Segmented<Method>
             labelledBy={id("method-label")}
-            value={method}
-            onValueChange={changeMethod}
+            value={m.method}
+            onValueChange={a.changeMethod}
             options={[
               { value: "factor", label: t.step1.methodFactor, sub: t.step1.methodFactorSub },
               { value: "k", label: t.step1.methodK, sub: t.step1.methodKSub },
             ]}
           />
-          {isK && <Message>{data.kMethod.description}</Message>}
+          {m.kDescription && <Message>{m.kDescription}</Message>}
         </Field>
 
         <Field>
           <FieldLabel id={id("animal-label")}>{t.step1.animal}</FieldLabel>
           <Segmented<Species>
             labelledBy={id("animal-label")}
-            value={species}
-            onValueChange={changeSpecies}
+            value={m.species}
+            onValueChange={a.changeSpecies}
             options={[
               { value: "dog", label: t.step1.dog },
               { value: "cat", label: t.step1.cat },
@@ -145,21 +64,21 @@ export function FeedScreen() {
         </Field>
 
         <Field>
-          <FieldLabel htmlFor={id("weight")}>{ideal ? t.step1.idealWeight : t.step1.weight}</FieldLabel>
+          <FieldLabel htmlFor={id("weight")}>{m.weightLabel}</FieldLabel>
           <div className="flex items-stretch gap-2">
             <NumberField
               id={id("weight")}
-              value={weightText}
-              onChange={typeWeight}
+              value={m.weightText}
+              onChange={a.typeWeight}
               placeholder={t.step1.weightPlaceholder}
-              invalid={energy.weightStatus === "invalid"}
+              invalid={m.weightInvalid}
               describedBy={`${id("weight-note")} ${id("weight-msg")}`}
               size="short"
             />
             <Segmented<Unit>
               ariaLabel={t.step1.weightUnit}
-              value={unit}
-              onValueChange={changeUnit}
+              value={m.unit}
+              onValueChange={a.changeUnit}
               options={[
                 { value: "lb", label: "lb" },
                 { value: "kg", label: "kg" },
@@ -167,65 +86,48 @@ export function FeedScreen() {
               className="flex-[0_0_116px]"
             />
           </div>
-          {conversionNote && (
-            <Message id={id("weight-note")}>
-              {fill(conversionNote.kind === "toKg" ? t.step1.toKgNote : t.step1.toLbNote, conversionNote.vars)}
-            </Message>
-          )}
-          {energy.weightStatus === "invalid" && (
+          {m.conversionNote && <Message id={id("weight-note")}>{m.conversionNote}</Message>}
+          {m.weightInvalid && (
             <Message id={id("weight-msg")} tone="error">
               {t.step1.weightError}
             </Message>
           )}
-          {ideal && (
+          {m.showIdealNote && (
             <Message tone="ideal">
               <RichText text={t.step1.idealNote} />
             </Message>
           )}
         </Field>
 
-        {!isK && (
+        {m.showStages && (
           <Field>
             <FieldLabel id={id("stage-label")}>{t.step1.lifeStage}</FieldLabel>
-            <Chips
-              labelledBy={id("stage-label")}
-              value={stageId ?? ""}
-              onValueChange={changeStage}
-              options={usableStages(data, species).map((s) => ({ value: s.id, label: s.label }))}
-            />
+            <Chips labelledBy={id("stage-label")} value={m.stageValue} onValueChange={a.changeStage} options={m.stageOptions} />
           </Field>
         )}
 
         <Field>
-          <FieldLabel id={id("q2-label")} hidden={!question}>
-            {question ?? t.step1.chooseOne}
+          <FieldLabel id={id("q2-label")} hidden={!m.question}>
+            {m.question ?? t.step1.chooseOne}
           </FieldLabel>
-          {!isK && stage?.note && <Message tone="note">{stage.note}</Message>}
+          {m.stageNote && <Message tone="note">{m.stageNote}</Message>}
           <OptionGroup
-            key={`${method}-${species}-${stageId}`}
+            key={m.optionsKey}
             labelledBy={id("q2-label")}
-            items={optionItems}
-            tiles={!isK && stage?.layout === "grid"}
-            value={isK ? (kIndex === null ? null : String(kIndex)) : choiceIndex === null ? null : String(choiceIndex)}
-            onValueChange={(v) => update(isK ? { kIndex: Number(v) } : { choiceIndex: Number(v) })}
+            items={m.options}
+            tiles={m.optionsAsTiles}
+            value={m.optionValue}
+            onValueChange={a.pickOption}
           />
         </Field>
 
-        <ResultPanel ready={kcalReady} emptyText={step1Empty}>
-          {energy.kcal && (
-            <>
-              <BigNumber value={fmtPair(energy.kcal)} unit={t.step1.unitKcalDay} small={energy.range} />
-              <p className="mt-1.5 text-[15px] text-muted">{resultParts.join(" · ")}</p>
-            </>
-          )}
+        <ResultPanel ready={m.calories.ready} emptyText={m.calories.emptyText}>
+          <BigNumber value={m.calories.value} unit={t.step1.unitKcalDay} small={m.calories.isRange} />
+          <p className="mt-1.5 text-[15px] text-muted">{m.calories.summary}</p>
         </ResultPanel>
 
-        <Reveal show={kcalReady}>
-          <MathDetails
-            steps={energy.steps}
-            formula={fill(copy.math.formula[formula.main.id], formula.main.vars)}
-            formulaKey={formula.key ? fill(copy.math.formula[formula.key.id], formula.key.vars) : null}
-          />
+        <Reveal show={m.calories.ready}>
+          <MathDetails steps={m.caloriesMath.steps} formula={m.caloriesMath.formula} formulaKey={m.caloriesMath.formulaKey} />
         </Reveal>
       </StepCard>
 
@@ -235,22 +137,22 @@ export function FeedScreen() {
           <FieldLabel htmlFor={id("density")}>{t.step2.energy}</FieldLabel>
           <NumberField
             id={id("density")}
-            value={densityText}
-            onChange={(v) => update({ densityText: v })}
+            value={m.densityText}
+            onChange={a.typeDensity}
             placeholder={t.step2.energyPlaceholder}
             suffix={t.step2.energySuffix}
-            invalid={food.densityStatus === "invalid"}
+            invalid={m.densityInvalid}
             describedBy={`${id("density-help")} ${id("density-msg")}`}
           />
           <Message id={id("density-help")}>
             <RichText text={t.step2.energyHelp} />
           </Message>
-          {food.densityStatus === "invalid" && (
+          {m.densityInvalid && (
             <Message id={id("density-msg")} tone="error">
               {t.step2.energyError}
             </Message>
           )}
-          {food.lowWarning && (
+          {m.densityLowWarning && (
             <Message id={id("density-msg")} tone="warn">
               {t.step2.energyLowWarn}
             </Message>
@@ -259,10 +161,10 @@ export function FeedScreen() {
 
         <Field>
           <FieldLabel id={id("meals-label")}>{t.step2.meals}</FieldLabel>
-          <Segmented<"1" | "2" | "3">
+          <Segmented<MealsValue>
             labelledBy={id("meals-label")}
-            value={String(meals) as "1" | "2" | "3"}
-            onValueChange={(v) => update({ meals: Number(v) as Meals })}
+            value={m.meals}
+            onValueChange={a.changeMeals}
             options={[
               { value: "1", label: t.step2.mealsNo },
               { value: "2", label: t.step2.meals2 },
@@ -271,24 +173,18 @@ export function FeedScreen() {
           />
         </Field>
 
-        <ResultPanel ready={foodReady} emptyText={step2Empty}>
-          {food.grams && energy.kcal && food.density !== null && (
-            <>
-              <BigNumber value={fmtPair(food.grams)} unit={t.step2.unitGramsDay} small={energy.range} />
-              {food.perMeal && (
-                <p className="mt-2.5 text-[18px] font-semibold">
-                  <RichText text={fill(t.step2.perMeal, { grams: fmtPair(food.perMeal), meals })} />
-                </p>
-              )}
-              <p className="mt-1.5 text-[15px] text-muted">
-                {fill(t.step2.resultSub, { kcal: fmtPair(energy.kcal), density: fmt(food.density, 1) })}
-              </p>
-            </>
+        <ResultPanel ready={m.food.ready} emptyText={m.food.emptyText}>
+          <BigNumber value={m.food.value} unit={t.step2.unitGramsDay} small={m.food.isRange} />
+          {m.food.perMeal && (
+            <p className="mt-2.5 text-[18px] font-semibold">
+              <RichText text={m.food.perMeal} />
+            </p>
           )}
+          <p className="mt-1.5 text-[15px] text-muted">{m.food.summary}</p>
         </ResultPanel>
 
-        <Reveal show={foodReady}>
-          <MathDetails steps={food.steps} />
+        <Reveal show={m.food.ready}>
+          <MathDetails steps={m.foodMath.steps} />
         </Reveal>
       </StepCard>
     </>
@@ -300,12 +196,7 @@ function Reveal({ show, children }: { show: boolean; children: React.ReactNode }
   return (
     <AnimatePresence initial={false}>
       {show && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-        >
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
           {children}
         </motion.div>
       )}

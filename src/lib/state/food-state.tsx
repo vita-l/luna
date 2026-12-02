@@ -40,22 +40,25 @@ export function defaultSharesId(species: Species): string {
   return foodGuides.energyShares.find((g) => g.species === species)?.id ?? "";
 }
 
+/** The values for a first visit (also used by the tests) */
+export const initialFoodState = (): FoodState => ({
+  name: "",
+  type: "commercial",
+  form: "dry",
+  texts: {},
+  added: [],
+  labelKcalText: "",
+  kcalPerCupText: "",
+  species: "dog",
+  standardId: defaultStandardId,
+  profileId: defaultProfileId(defaultStandardId, "dog"),
+  sharesId: defaultSharesId("dog"),
+});
+
 const store = createSavedStore<FoodState>({
   key: "food:v1",
   schema: foodStateSchema,
-  initial: () => ({
-    name: "",
-    type: "commercial",
-    form: "dry",
-    texts: {},
-    added: [],
-    labelKcalText: "",
-    kcalPerCupText: "",
-    species: "dog",
-    standardId: defaultStandardId,
-    profileId: defaultProfileId(defaultStandardId, "dog"),
-    sharesId: defaultSharesId("dog"),
-  }),
+  initial: initialFoodState,
   // Saved choices that no longer exist (a renamed profile) fall back to the defaults
   repair: (s) => {
     const standard = standards.find((x) => x.id === s.standardId) ? s.standardId : defaultStandardId;

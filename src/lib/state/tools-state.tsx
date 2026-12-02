@@ -29,27 +29,30 @@ const toolsStateSchema = z.object({
 export type ToolsState = z.infer<typeof toolsStateSchema>;
 export type ToolKey = ToolsState["tool"];
 
+/** The values for a first visit (also used by the tests) */
+export const initialToolsState = (): ToolsState => ({
+  tool: "convert",
+  convertId: "kcal100g-kcalkg",
+  convertDirection: "forward",
+  convertText: "",
+  perKgAmountText: "",
+  perKgUnit: "mg",
+  perKgWeightText: "",
+  perKgWeightUnit: "kg",
+  gramsText: "",
+  kcalText: "",
+  idealWeightText: "",
+  idealUnit: "kg",
+  bcs: 7,
+  bodyFatText: "",
+  growthWeightText: "",
+  growthUnit: "kg",
+});
+
 const store = createSavedStore<ToolsState>({
   key: "tools:v1",
   schema: toolsStateSchema,
-  initial: () => ({
-    tool: "convert",
-    convertId: "kcal100g-kcalkg",
-    convertDirection: "forward",
-    convertText: "",
-    perKgAmountText: "",
-    perKgUnit: "mg",
-    perKgWeightText: "",
-    perKgWeightUnit: "kg",
-    gramsText: "",
-    kcalText: "",
-    idealWeightText: "",
-    idealUnit: "kg",
-    bcs: 7,
-    bodyFatText: "",
-    growthWeightText: "",
-    growthUnit: "kg",
-  }),
+  initial: initialToolsState,
 });
 
 export const ToolsStateProvider = store.Provider;

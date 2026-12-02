@@ -17,7 +17,7 @@ The app has four layers, so each one can change without breaking the others.
 | **Words on screen** (titles, labels, help text, errors) | `src/content/en.json` | `{name}` is filled in by the app. `**word**` is bold |
 | **(i) tips** | `src/content/tips.json` | Text from the glossary in the study library |
 | **Colors, corners, shadows, timing** | `src/styles/tokens.css` | Light and dark mode. Will map to Figma variables |
-| **Screen layout** | `src/components/` | `ui/` = reusable pieces, `feed/` = the Feed screen |
+| **Screen layout** | `src/components/` | `ui/` = reusable pieces. Each screen folder (`feed/`, `food/`, `check/`, `tools/`) has a **model** (`*-model.ts`: state + math → ready values) and a **view** (`*-screen.tsx`: layout only) |
 | **The math** | `src/lib/calc/` | Pure calculations, no screen code |
 
 ## Safety net: tests
