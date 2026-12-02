@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calcFood } from "./food";
-import { parseNumber } from "./numbers";
+import { parseNumber, round } from "./numbers";
 import { convertWeight } from "./weight";
 
 describe("Daily food amount (L01 p. 11)", () => {
@@ -40,4 +40,14 @@ describe("Switching lb ↔ kg", () => {
   });
   it("12 kg → 26.4 lb", () =>
     expect(convertWeight({ text: "12", from: "kg", to: "lb", lbPerKg: 2.2, last: null }).text).toBe("26.4"));
+});
+
+describe("Rounding like a calculator", () => {
+  it("21.125 → 21.13 (not 21.12)", () => expect(round(21.125, 2)).toBe(21.13));
+  it("1.005 → 1.01", () => expect(round(1.005, 2)).toBe(1.01));
+  it("16.9 ÷ 0.8 (= 21.124999… in a computer) → 21.13", () => expect(round(16.9 / 0.8, 2)).toBe(21.13));
+  it("629.76 → 629.8", () => expect(round(629.76, 1)).toBe(629.8));
+  it("tiny numbers keep working: 0.0001 × 3 → 0.0003", () => expect(round(0.0003, 4)).toBe(0.0003));
+  it("negative numbers: −2.5 → −3 (away from zero, like a calculator)", () => expect(round(-2.5, 0)).toBe(-3));
+  it("very small numbers don't break: 0.0000001 → 0", () => expect(round(0.0000001, 3)).toBe(0));
 });

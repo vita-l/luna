@@ -1,8 +1,7 @@
 # Luna — pet nutrition calculator
 
 A calculator for dog and cat nutrition, built from the CIVT *Natural Animal Nutrition* course.
-Screens: **Food** (analyze a label), **Feed** (daily calories + grams), **Check** (the pet and food together: amount, nutrients and water per day).
-Coming next: **Tools** (unit converter, ideal weight, puppy growth).
+Screens: **Food** (analyze a label), **Feed** (daily calories + grams), **Check** (the pet and food together: amount, nutrients and water per day), **Tools** (unit converter, per kg body weight, per 1000 kcal, ideal weight, puppy growth).
 
 ## Where things live
 
@@ -14,6 +13,7 @@ The app has four layers, so each one can change without breaking the others.
 | **Food guides** (Atwater factors, energy shares, low/high table, Ca:P, AAFCO, "light") | `src/data/food-guides.ts` | Each number has its course source |
 | **Nutrient standards** (FEDIAF now, NRC later) | `src/data/standards/` | One file per standard; add NRC to `index.ts` and it becomes the default |
 | **Nutrients the app knows** | `src/data/nutrients.ts` | The "+ Add a nutrient" list |
+| **Tools** (unit conversions, BCS table, growth, weight loss) | `src/data/tools.ts` | Each number has its course source |
 | **Words on screen** (titles, labels, help text, errors) | `src/content/en.json` | `{name}` is filled in by the app. `**word**` is bold |
 | **(i) tips** | `src/content/tips.json` | Text from the glossary in the study library |
 | **Colors, corners, shadows, timing** | `src/styles/tokens.css` | Light and dark mode. Will map to Figma variables |

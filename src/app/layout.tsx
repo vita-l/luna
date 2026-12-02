@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell/top-bar";
 import { copy } from "@/lib/copy";
 import { FeedStateProvider } from "@/lib/state/feed-state";
 import { FoodStateProvider } from "@/lib/state/food-state";
+import { ToolsStateProvider } from "@/lib/state/tools-state";
 
 export const metadata: Metadata = {
   title: { default: copy.app.title, template: `%s · ${copy.app.name}` },
@@ -29,9 +30,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MotionProvider>
           <FeedStateProvider>
             <FoodStateProvider>
-              <TopBar />
-              {children}
-              <TabBar />
+              <ToolsStateProvider>
+                <TopBar />
+                {children}
+                <TabBar />
+              </ToolsStateProvider>
             </FoodStateProvider>
           </FeedStateProvider>
         </MotionProvider>

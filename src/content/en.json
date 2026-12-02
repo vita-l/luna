@@ -34,32 +34,6 @@
     },
     "soon": "Coming next"
   },
-  "soon": {
-    "title": "Coming next",
-    "text": "This part of the app is being built. Here is what it will do:",
-    "back": "Go to Feed my pet",
-    "food": [
-      "Carbohydrate (NFE) from the label",
-      "Energy per 100 g and per kg",
-      "Share of energy from protein, fat and carbohydrate",
-      "Dry matter",
-      "Nutrients per 1000 kcal, with low or high",
-      "Ca : P ratio",
-      "Compare with NRC or FEDIAF guidelines"
-    ],
-    "check": [
-      "Nutrients eaten per day",
-      "Needed per day, and is it enough?",
-      "Water need, water from food, water to drink",
-      "Cups per day"
-    ],
-    "tools": [
-      "Unit converter (kcal, kJ, IU, ppm …)",
-      "Amount per kg of body weight → per day",
-      "Ideal body weight from BCS",
-      "Puppy growth per day"
-    ]
-  },
   "feed": {
     "title": "How much should my pet eat?",
     "intro": "Two quick steps. The results update as you type.",
@@ -252,6 +226,46 @@
       "waterFromFood": {
         "title": "Water from food: moisture % ÷ 100 × grams (1 g = 1 mL)",
         "line": "{moisture} ÷ 100 × {grams} g = {ml} mL"
+      },
+      "convert": {
+        "title": "Convert",
+        "line": "{value} {from} {op} {factor} = {result} {to}"
+      },
+      "perKgDay": {
+        "title": "Amount per day = amount per kg × body weight (kg)",
+        "line": "{amount} × {kg} kg = {result} {unit}"
+      },
+      "per1000Grams": {
+        "title": "Grams ÷ kcal × 1000",
+        "line": "{grams} g ÷ {kcal} kcal = {ratio} → × 1000 = {result} g per 1000 kcal"
+      },
+      "idealMultiplier": {
+        "title": "Write “% over ideal” as a multiplier: 1 + % ÷ 100",
+        "line": "1 + {pct} ÷ 100 = {multiplier}"
+      },
+      "idealDivide": {
+        "title": "Current weight ÷ multiplier (divide, don't subtract the %)",
+        "line": "{current} {unit} ÷ {multiplier} = {ideal} {unit}"
+      },
+      "bfLean": {
+        "title": "Lean (not fat) part = 100 − % body fat",
+        "line": "100 − {bf} = {leanPct} %"
+      },
+      "bfLeanKg": {
+        "title": "Lean mass = current weight × lean % ÷ 100",
+        "line": "{current} {unit} × {leanPct} ÷ 100 = {lean} {unit}"
+      },
+      "bfDivide": {
+        "title": "Lean mass is 80 % of the ideal weight: ÷ {share}",
+        "line": "{lean} {unit} ÷ {share} = {ideal} {unit}"
+      },
+      "lossKcal": {
+        "title": "Energy to lose it: kg × {perKg} kcal",
+        "line": "{kg} kg × {perKg} = {kcal} kcal"
+      },
+      "growth": {
+        "title": "g per day × expected adult weight (kg)",
+        "line": "{g} g × {kg} kg = {result} g/day"
       }
     }
   },
@@ -397,6 +411,66 @@
       "ml": "{value} mL",
       "check": "Check: for dogs, these rules don't agree (L01 vs the L07 video). Ask which one your quiz expects.",
       "needsMoisture": "Add the moisture % in Food to see the water from food."
+    }
+  },
+  "tools": {
+    "title": "Tools",
+    "intro": "Small calculations from the course, one at a time.",
+    "pick": "Choose a tool",
+    "names": {
+      "convert": "Units",
+      "perKg": "Per kg body weight",
+      "per1000": "Per 1000 kcal",
+      "ideal": "Ideal weight",
+      "growth": "Puppy growth"
+    },
+    "source": "Source: {source}",
+    "convert": {
+      "title": "Unit converter",
+      "what": "Convert",
+      "value": "Value",
+      "swap": "Swap direction",
+      "result": "Result"
+    },
+    "perKg": {
+      "title": "Per kg body weight → per day",
+      "subtitle": "For needs given per kg of the animal's body weight.",
+      "amount": "Amount per kg of body weight",
+      "unit": "Unit",
+      "weight": "Body weight",
+      "result": "per day",
+      "trap": "“Per kg of food” or “per 1000 kcal” is about the food. “Per kg of body weight” is about the animal."
+    },
+    "per1000": {
+      "title": "Grams per 1000 kcal",
+      "subtitle": "When you know the grams of a nutrient and the kcal in the same amount of food.",
+      "grams": "Grams of the nutrient",
+      "kcal": "kcal in the same amount of food",
+      "result": "g per 1000 kcal"
+    },
+    "ideal": {
+      "title": "Ideal body weight (dogs)",
+      "subtitle": "For an overweight dog, from its body condition score (9-point scale).",
+      "weight": "Current weight",
+      "bcs": "Body condition score",
+      "bcsOption": "{bcs}/9 · {fatLo}–{fatHi} % body fat · {over}",
+      "ideal": "ideal",
+      "overPct": "{over} % overweight",
+      "bodyFat": "Body fat % (optional)",
+      "bodyFatHelp": "Only if it was measured. If empty, the app uses the BCS table.",
+      "methodA": "From % overweight",
+      "methodB": "From % body fat",
+      "lose": "To lose: about {kg}",
+      "loseKcal": "About {kcal} kcal in total ({perKg} kcal per kg)",
+      "estimate": "These are estimates. A vet sets the real target.",
+      "atIdeal": "BCS {bcs}/9 is already ideal: no weight to lose.",
+      "check": "Check: the lecture footnote writes “current BW × (100 − % BF) ÷ 0.8” without “÷ 100”. The app uses the corrected formula (Math help #20)."
+    },
+    "growth": {
+      "title": "Puppy growth",
+      "subtitle": "How fast a puppy should grow (first 5 months).",
+      "weight": "Expected adult weight",
+      "result": "g per day"
     }
   }
 }

@@ -84,5 +84,20 @@
     "title": "Is it enough?",
     "text": "Eaten per day = nutrient per 1000 kcal × kcal per day ÷ 1000. Needed per day = the minimum per kg metabolic body weight × metabolic body weight. A food that meets the guideline per 1000 kcal can still be too little for an animal that eats little (a low energy need).",
     "source": "Cheat sheet card 14b · L07 video slides 11–14 · FEDIAF 2025 Table VII-11"
+  },
+  "bcs": {
+    "title": "Body condition score (BCS)",
+    "text": "A score of how much fat an animal has, by looking and feeling. 5-point or 9-point scale; 5/9 (or 3/5) = ideal, 1 = extremely thin, 9/9 = obese. Each point ≈ a range of % body fat. In dogs, each point above ideal ≈ 10–15 % over ideal body weight.",
+    "source": "Glossary · L04 p. 2, 15; L05 p. 5–6; L06 p. 4–5"
+  },
+  "leanMass": {
+    "title": "Lean body mass",
+    "text": "The body without its fat: muscle, organs, bone, water. The body-fat method says lean mass is 80 % of the ideal weight.",
+    "source": "Glossary · L06 p. 4–6"
+  },
+  "ppm": {
+    "title": "ppm (parts per million)",
+    "text": "A unit for very small amounts. 1 ppm = 0.0001 %. To change ppm into %: ÷ 10,000. 1 ppm = 1 mg per kg.",
+    "source": "Glossary · L07 video slide 29; L09 p. 11; L11 p. 16"
   }
 }

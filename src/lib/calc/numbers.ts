@@ -18,9 +18,20 @@ export function parseNumber(text: string | null | undefined): number | null {
   return parseFloat(s);
 }
 
+/**
+ * Round like a calculator: 21.125 → 21.13 (2 decimals).
+ * Computers keep tiny errors: 16.9 ÷ 0.8 gives 21.124999999999996, so plain rounding gives 21.12.
+ * So: first remove the tiny error (keep 12 significant digits), then shift the decimal point
+ * in the text form ("21.125e2") and round.
+ */
 export function round(n: number, digits: number): number {
-  const f = Math.pow(10, digits);
-  return Math.round(n * f) / f;
+  const sign = n < 0 ? -1 : 1;
+  const clean = Number(Math.abs(n).toPrecision(12));
+  const text = String(clean);
+  // Very small or very big numbers are already written with "e" (like 1e-7): round the simple way
+  if (text.includes("e")) return (sign * Math.round(clean * 10 ** digits)) / 10 ** digits;
+  const shifted = Math.round(Number(`${text}e${digits}`));
+  return sign * Number(`${shifted}e-${digits}`);
 }
 
 /** 1234.5 → "1,234.5" (up to `digits` decimals, no extra zeros) */
